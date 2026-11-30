@@ -16,7 +16,7 @@ WORKDIR /app
 
 RUN apk add --no-cache netcat-openbsd
 
-COPY package*.json ./
+COPY package*.json ./ 
 RUN npm ci --omit=dev && npm cache clean --force
 
 # Copy compiled output
