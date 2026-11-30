@@ -40,3 +40,4 @@ async function bootstrap() {
 }
 bootstrap();
 // add comment in main file
+// add docker details in github actions
