@@ -33,6 +33,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const rawToken = req.cookies?.['jwt'] || ExtractJwt.fromAuthHeaderAsBearerToken()(req);
     const user = await this.userRepo.findOne({
       where: { id: payload.sub, isActive: true },
+      // Runs on every authenticated request — fetch only what's needed.
+      select: ['id', 'email', 'role', 'name', 'currentToken'],
     });
     if (!user || user.currentToken !== rawToken) throw new UnauthorizedException();
     return { id: user.id, email: user.email, role: user.role, name: user.name };

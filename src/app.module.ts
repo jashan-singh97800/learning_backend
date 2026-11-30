@@ -6,6 +6,7 @@ import { MenuModule } from './menu/menu.module';
 import { OrdersModule } from './orders/orders.module';
 import { SettingsModule } from './settings/settings.module';
 import { UsersModule } from './users/users.module';
+import { AppController } from './app.controller';
 
 @Module({
   imports: [
@@ -17,5 +18,6 @@ import { UsersModule } from './users/users.module';
     SettingsModule,
     UsersModule,
   ],
+  controllers: [AppController],
 })
 export class AppModule {}

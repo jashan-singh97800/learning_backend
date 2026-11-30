@@ -17,7 +17,16 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         entities: [__dirname + '/../**/*.entity{.ts,.js}'],
         migrations: [__dirname + '/../migrations/*{.ts,.js}'],
         synchronize: false,
-        logging: true,
+        // Logging every SQL query to stdout slows down production noticeably.
+        logging: configService.get<string>('DB_LOGGING') === 'true' ? true : ['error'],
+        // Fail fast instead of hanging if the DB is unreachable, and keep
+        // pooled connections alive so requests don't pay for a new TCP+SSL handshake.
+        extra: {
+          max: configService.get<number>('DB_POOL_MAX', 10),
+          connectionTimeoutMillis: 10000,
+          idleTimeoutMillis: 30000,
+          keepAlive: true,
+        },
         ssl: configService.get<string>('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
       }),
     }),

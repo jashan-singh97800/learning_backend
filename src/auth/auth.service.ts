@@ -17,6 +17,7 @@ export class AuthService {
   async login(loginDto: LoginDto) {
     const user = await this.userRepo.findOne({
       where: { email: loginDto.email, isActive: true },
+      select: ['id', 'email', 'name', 'phone', 'role', 'password'],
     });
 
     if (!user) {

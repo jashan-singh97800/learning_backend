@@ -21,7 +21,8 @@ export class UsersService {
       ...dto,
       password: hashedPassword,
     });
-    return this.userRepo.save(user);
+    const { password, ...saved } = await this.userRepo.save(user);
+    return saved;
   }
 
   async findAll() {
@@ -48,7 +49,8 @@ export class UsersService {
     }
 
     Object.assign(user, dto);
-    return this.userRepo.save(user);
+    const { password, ...saved } = await this.userRepo.save(user);
+    return saved;
   }
 
   async remove(id: string) {

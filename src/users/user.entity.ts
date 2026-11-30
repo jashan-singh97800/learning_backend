@@ -15,7 +15,9 @@ export class User {
   @Column({ unique: true })
   email: string;
 
-  @Column()
+  // Never loaded unless explicitly selected (login only). Keeps hashes out of
+  // /users, /orders (staff relation) and sales report responses.
+  @Column({ select: false })
   password: string;
 
   @Column()
@@ -30,7 +32,7 @@ export class User {
   @Column({ default: true })
   isActive: boolean;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'varchar', nullable: true, select: false })
   currentToken: string | null;
 
   @CreateDateColumn()

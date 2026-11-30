@@ -1,12 +1,14 @@
 import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
-
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  /**
+   * Lightweight, unauthenticated, no-DB endpoint.
+   * Used by uptime pingers to keep the Render instance warm and by the
+   * frontend to start waking the server as soon as the page loads.
+   */
+  @Get('health')
+  health() {
+    return { status: 'ok', time: new Date().toISOString() };
   }
 }
