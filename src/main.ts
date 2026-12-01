@@ -41,3 +41,4 @@ async function bootstrap() {
 bootstrap();
 // add comment in main file
 // add docker details in github actions
+// re check the docker file and add the missing comma in the copy command
