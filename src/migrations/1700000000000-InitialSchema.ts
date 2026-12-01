@@ -6,7 +6,7 @@ export class InitialSchema1700000000000 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     // Create users table
     await queryRunner.query(`
-      CREATE TABLE "users" (
+      CREATE TABLE IF NOT EXISTS "users" (
         "id" UUID NOT NULL DEFAULT gen_random_uuid(),
         "email" VARCHAR NOT NULL,
         "password" VARCHAR NOT NULL,
@@ -24,7 +24,7 @@ export class InitialSchema1700000000000 implements MigrationInterface {
 
     // Create menu_items table
     await queryRunner.query(`
-      CREATE TABLE "menu_items" (
+      CREATE TABLE IF NOT EXISTS "menu_items" (
         "id" UUID NOT NULL DEFAULT gen_random_uuid(),
         "name" VARCHAR NOT NULL,
         "price" DECIMAL(10,2) NOT NULL,
@@ -40,12 +40,12 @@ export class InitialSchema1700000000000 implements MigrationInterface {
 
     // Create index on menu category
     await queryRunner.query(`
-      CREATE INDEX "IDX_menu_items_category" ON "menu_items" ("category")
+      CREATE INDEX IF NOT EXISTS "IDX_menu_items_category" ON "menu_items" ("category")
     `);
 
     // Create orders table
     await queryRunner.query(`
-      CREATE TABLE "orders" (
+      CREATE TABLE IF NOT EXISTS "orders" (
         "id" UUID NOT NULL DEFAULT gen_random_uuid(),
         "orderNumber" VARCHAR NOT NULL,
         "customerName" VARCHAR NOT NULL,
@@ -65,18 +65,18 @@ export class InitialSchema1700000000000 implements MigrationInterface {
 
     // Create index on orders for date queries
     await queryRunner.query(`
-      CREATE INDEX "IDX_orders_createdAt" ON "orders" ("createdAt")
+      CREATE INDEX IF NOT EXISTS "IDX_orders_createdAt" ON "orders" ("createdAt")
     `);
     await queryRunner.query(`
-      CREATE INDEX "IDX_orders_customerName" ON "orders" ("customerName")
+      CREATE INDEX IF NOT EXISTS "IDX_orders_customerName" ON "orders" ("customerName")
     `);
     await queryRunner.query(`
-      CREATE INDEX "IDX_orders_customerPhone" ON "orders" ("customerPhone")
+      CREATE INDEX IF NOT EXISTS "IDX_orders_customerPhone" ON "orders" ("customerPhone")
     `);
 
     // Create order_items table
     await queryRunner.query(`
-      CREATE TABLE "order_items" (
+      CREATE TABLE IF NOT EXISTS "order_items" (
         "id" UUID NOT NULL DEFAULT gen_random_uuid(),
         "orderId" UUID NOT NULL,
         "menuItemId" UUID NOT NULL,
@@ -91,7 +91,7 @@ export class InitialSchema1700000000000 implements MigrationInterface {
 
     // Create index on order_items
     await queryRunner.query(`
-      CREATE INDEX "IDX_order_items_orderId" ON "order_items" ("orderId")
+      CREATE INDEX IF NOT EXISTS "IDX_order_items_orderId" ON "order_items" ("orderId")
     `);
 
     // Seed default admin user and user role (both use password: Admin@123)
@@ -112,11 +112,13 @@ export class InitialSchema1700000000000 implements MigrationInterface {
         '9876543211',
         'user'
       )
+      ON CONFLICT ("email") DO NOTHING
     `);
 
-    // Seed sample menu items
+    // Seed sample menu items (only if the menu is empty)
     await queryRunner.query(`
-      INSERT INTO "menu_items" ("name", "price", "category", "description") VALUES
+      INSERT INTO "menu_items" ("name", "price", "category", "description")
+      SELECT * FROM (VALUES
       ('Margherita Pizza', 12.99, 'Pizza', 'Classic pizza with tomato sauce and mozzarella'),
       ('Pepperoni Pizza', 14.99, 'Pizza', 'Pizza with pepperoni and cheese'),
       ('Chicken Burger', 9.99, 'Burgers', 'Grilled chicken burger with lettuce and mayo'),
@@ -129,18 +131,20 @@ export class InitialSchema1700000000000 implements MigrationInterface {
       ('Chicken Wings', 8.99, 'Starters', 'Crispy chicken wings with sauce'),
       ('Chocolate Cake', 5.99, 'Desserts', 'Rich chocolate layer cake'),
       ('Ice Cream', 4.49, 'Desserts', 'Vanilla ice cream with toppings')
+      ) AS v("name", "price", "category", "description")
+      WHERE NOT EXISTS (SELECT 1 FROM "menu_items")
     `);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`DROP INDEX "IDX_order_items_orderId"`);
-    await queryRunner.query(`DROP TABLE "order_items"`);
-    await queryRunner.query(`DROP INDEX "IDX_orders_customerPhone"`);
-    await queryRunner.query(`DROP INDEX "IDX_orders_customerName"`);
-    await queryRunner.query(`DROP INDEX "IDX_orders_createdAt"`);
-    await queryRunner.query(`DROP TABLE "orders"`);
-    await queryRunner.query(`DROP INDEX "IDX_menu_items_category"`);
-    await queryRunner.query(`DROP TABLE "menu_items"`);
-    await queryRunner.query(`DROP TABLE "users"`);
+    await queryRunner.query(`DROP INDEX IF EXISTS "IDX_order_items_orderId"`);
+    await queryRunner.query(`DROP TABLE IF EXISTS "order_items"`);
+    await queryRunner.query(`DROP INDEX IF EXISTS "IDX_orders_customerPhone"`);
+    await queryRunner.query(`DROP INDEX IF EXISTS "IDX_orders_customerName"`);
+    await queryRunner.query(`DROP INDEX IF EXISTS "IDX_orders_createdAt"`);
+    await queryRunner.query(`DROP TABLE IF EXISTS "orders"`);
+    await queryRunner.query(`DROP INDEX IF EXISTS "IDX_menu_items_category"`);
+    await queryRunner.query(`DROP TABLE IF EXISTS "menu_items"`);
+    await queryRunner.query(`DROP TABLE IF EXISTS "users"`);
   }
 }

@@ -5,7 +5,7 @@ export class RestaurantDetails1740000000000 implements MigrationInterface {
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
-      CREATE TABLE "restaurant_details" (
+      CREATE TABLE IF NOT EXISTS "restaurant_details" (
         "id" UUID NOT NULL DEFAULT gen_random_uuid(),
         "name" VARCHAR NOT NULL DEFAULT 'RestoBill',
         "address" VARCHAR,
@@ -20,17 +20,17 @@ export class RestaurantDetails1740000000000 implements MigrationInterface {
 
     await queryRunner.query(`
       INSERT INTO "restaurant_details" ("name", "address", "phone", "gstin", "tagline")
-      VALUES (
+      SELECT
         'EATNREPEAT',
         'SHOPNO-2 LOWER MALL PATIALA',
         '9646686001',
         '',
         'Fresh Food, Fast Service'
-      )
+      WHERE NOT EXISTS (SELECT 1 FROM "restaurant_details")
     `);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`DROP TABLE "restaurant_details"`);
+    await queryRunner.query(`DROP TABLE IF EXISTS "restaurant_details"`);
   }
 }
